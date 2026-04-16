@@ -5,6 +5,9 @@ let pendingTask = false;
 let currentTaskText = "";
 let currentTaskPassword = "";
 
+let totalTime = 600; // 10分鐘 = 600秒
+let timer = null;
+
 const board = document.getElementById("board");
 const rollButton = document.getElementById("rollButton");
 const resetButton = document.getElementById("resetButton");
@@ -12,6 +15,7 @@ const message = document.getElementById("message");
 const diceResult = document.getElementById("diceResult");
 const positionText = document.getElementById("positionText");
 const taskStatus = document.getElementById("taskStatus");
+const timerText = document.getElementById("timerText");
 
 const taskModal = document.getElementById("taskModal");
 const taskText = document.getElementById("taskText");
@@ -100,9 +104,9 @@ const taskData = {
   18: { text: "任務：說出近期最感謝女友的3件事", password: "5679" }
 };
 
-// 外圈路徑：起點右下角，沿底邊往左走；終點左下角
+// 起點右下角，沿底邊往左走的封閉矩形
 const tilePositions = [
-  { col: 7, row: 5 }, // 0 起點（右下）
+  { col: 7, row: 5 }, // 0 起點
   { col: 6, row: 5 }, // 1
   { col: 5, row: 5 }, // 2
   { col: 4, row: 5 }, // 3
@@ -121,12 +125,8 @@ const tilePositions = [
   { col: 7, row: 1 }, // 16
   { col: 7, row: 2 }, // 17
   { col: 7, row: 3 }, // 18
-  { col: 7, row: 4 }  // 19 終點（左下需求的語意你提的是左下角，但因為起點在右下角、終點左下角若沿外圈順走，終點應在左下角是 index 6。
-                        // 若你是要「視覺上左下角就是終點」，看下方說明。
+  { col: 7, row: 4 }  // 19 終點
 ];
-
-// 這裡是依照你目前遊戲順序保持 0→19 的玩法邏輯。
-// 如果你要「真正把終點放在左下角格子」，要重排整個事件順序，不只是換位置。
 
 function createBoard() {
   board.innerHTML = "";
@@ -162,11 +162,38 @@ function createBoard() {
   }
 }
 
+function startTimer() {
+  clearInterval(timer);
+
+  timer = setInterval(function () {
+    totalTime--;
+
+    const minutes = Math.floor(totalTime / 60);
+    const seconds = totalTime % 60;
+
+    timerText.textContent =
+      String(minutes).padStart(2, "0") +
+      ":" +
+      String(seconds).padStart(2, "0");
+
+    if (totalTime <= 0) {
+      clearInterval(timer);
+      timer = null;
+      alert("時間到！重新開始！");
+      resetGame();
+    }
+  }, 1000);
+}
+
 rollButton.addEventListener("click", function () {
   if (pendingTask) {
     message.textContent = "你還有任務沒完成，不能擲骰。";
     openTaskModal(currentTaskText);
     return;
+  }
+
+  if (!timer) {
+    startTimer();
   }
 
   const dice = Math.floor(Math.random() * 6) + 1;
@@ -210,6 +237,8 @@ function movePlayer(steps) {
     updatePositionText();
     message.textContent = "恭喜進房間 🎉";
     rollButton.disabled = true;
+    clearInterval(timer);
+    timer = null;
     return;
   }
 
@@ -246,6 +275,8 @@ function resolveTileChain() {
     } else if (type === "goal") {
       message.textContent = "恭喜進房間 🎉";
       rollButton.disabled = true;
+      clearInterval(timer);
+      timer = null;
       taskStatus.textContent = pendingTask ? "未完成" : "無";
     } else {
       message.textContent = "安全通過 👍";
@@ -301,6 +332,8 @@ function handleRewardTile() {
   if (playerPosition === finalTile) {
     message.textContent = "恭喜進房間 🎉";
     rollButton.disabled = true;
+    clearInterval(timer);
+    timer = null;
     taskStatus.textContent = pendingTask ? "未完成" : "無";
     return false;
   }
@@ -362,6 +395,11 @@ function resetGame() {
   currentTaskText = "";
   currentTaskPassword = "";
 
+  clearInterval(timer);
+  timer = null;
+  totalTime = 600;
+  timerText.textContent = "10:00";
+
   createBoard();
 
   diceResult.textContent = "-";
@@ -377,3 +415,4 @@ function resetGame() {
 createBoard();
 positionText.textContent = "起點";
 taskStatus.textContent = "無";
+timerText.textContent = "10:00";
