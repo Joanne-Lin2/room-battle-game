@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>房間爭奪戰</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>房間爭奪戰</h1>
+    <p class="subtitle">想進房間？先闖完這條路。</p>
+
+    <div class="status-panel">
+      <div class="status-box">
+        <div class="status-title">骰子</div>
+        <div id="diceResult" class="status-value">-</div>
+      </div>
+      <div class="status-box">
+        <div class="status-title">位置</div>
+        <div id="positionText" class="status-value">起點</div>
+      </div>
+      <div class="status-box">
+        <div class="status-title">任務狀態</div>
+        <div id="taskStatus" class="status-value">無</div>
+      </div>
+    </div>
+
+    <div id="board" class="board"></div>
+
+    <div class="button-group">
+      <button id="rollButton">擲骰子</button>
+      <button id="resetButton">重新開始</button>
+    </div>
+
+    <p id="message" class="message">按下擲骰開始</p>
+  </div>
+
+  <div id="taskModal" class="modal hidden">
+    <div class="modal-content">
+      <h2>任務驗證</h2>
+      <p id="taskText"></p>
+
+      <input
+        id="taskPasswordInput"
+        class="task-input"
+        type="password"
+        placeholder="請輸入任務密碼"
+      >
+
+      <p id="taskErrorText" class="task-error"></p>
+
+      <button id="verifyTaskButton">驗證完成</button>
+      <button id="closeModalButton">先關閉視窗</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
